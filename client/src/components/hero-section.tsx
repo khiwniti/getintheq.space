@@ -1,6 +1,24 @@
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useEffect, useState } from "react";
 
 export function HeroSection() {
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const { scrollYProgress } = useScroll();
+  const y = useTransform(scrollYProgress, [0, 1], [0, -50]);
+  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePosition({
+        x: (e.clientX - window.innerWidth / 2) / 50,
+        y: (e.clientY - window.innerHeight / 2) / 50,
+      });
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
     if (element) {
@@ -9,15 +27,21 @@ export function HeroSection() {
   };
 
   return (
-    <section id="home" className="min-h-screen flex items-center justify-center relative overflow-hidden">
-      {/* Background Image with Overlay */}
-      <div className="absolute inset-0 z-10 opacity-10">
-        <img 
-          src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080" 
-          alt="Professional developer workspace" 
-          className="w-full h-full object-cover" 
-        />
-      </div>
+    <motion.section 
+      id="home" 
+      className="min-h-screen flex items-center justify-center relative overflow-hidden"
+      style={{ y, opacity }}
+    >
+      {/* Dynamic gradient overlay */}
+      <motion.div 
+        className="absolute inset-0 z-10"
+        style={{
+          background: `radial-gradient(circle at ${50 + mousePosition.x}% ${50 + mousePosition.y}%, 
+                       hsl(var(--primary) / 0.1) 0%, 
+                       hsl(var(--secondary) / 0.05) 50%, 
+                       transparent 100%)`,
+        }}
+      />
       
       <div className="relative z-20 text-center px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
         <motion.div
@@ -94,6 +118,6 @@ export function HeroSection() {
           <i className="fas fa-chevron-down" />
         </button>
       </motion.div>
-    </section>
+    </motion.section>
   );
 }

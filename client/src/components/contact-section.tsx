@@ -1,5 +1,5 @@
-import { motion } from "framer-motion";
-import { useState } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -23,6 +23,13 @@ type ContactFormData = {
 
 export function ContactSection() {
   const { toast } = useToast();
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"]
+  });
+  
+  const y = useTransform(scrollYProgress, [0, 1], [50, -50]);
   
   const form = useForm<ContactFormData>({
     resolver: zodResolver(insertContactSchema),
@@ -69,19 +76,89 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="py-20 bg-gray-50 dark:bg-gray-900 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section 
+      id="contact" 
+      className="py-20 relative overflow-hidden"
+      ref={ref}
+    >
+      {/* Animated background elements */}
+      <motion.div 
+        className="absolute inset-0"
+        style={{ y }}
+      >
+        <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-gradient-to-br from-primary/10 to-secondary/10 rounded-full filter blur-3xl" />
+        <div className="absolute bottom-1/4 left-1/4 w-80 h-80 bg-gradient-to-br from-accent/10 to-primary/10 rounded-full filter blur-3xl" />
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-gradient-to-br from-secondary/10 to-accent/10 rounded-full filter blur-3xl" />
+      </motion.div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div 
           className="text-center mb-16"
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 50 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           viewport={{ once: true }}
         >
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 gradient-text">Get In Touch</h2>
-          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+          <motion.h2 
+            className="text-5xl font-bold mb-6"
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            viewport={{ once: true }}
+          >
+            <span className="bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent bg-300% animate-gradient">
+              Let's Work Together
+            </span>
+          </motion.h2>
+          <motion.p 
+            className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            viewport={{ once: true }}
+          >
             Ready to collaborate on your next data science or AI project? Let's discuss how we can work together.
-          </p>
+            Whether it's building cutting-edge AI solutions or developing robust data pipelines, I'm here to help.
+          </motion.p>
+
+          {/* Floating contact icons */}
+          <motion.div 
+            className="flex justify-center space-x-6 mt-8"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            viewport={{ once: true }}
+          >
+            <motion.a
+              href="mailto:your.email@example.com"
+              className="w-14 h-14 bg-gradient-to-br from-primary/20 to-primary/10 rounded-full flex items-center justify-center text-primary hover:scale-110 transition-all duration-300 backdrop-blur-sm border border-primary/20"
+              whileHover={{ y: -3 }}
+              animate={{ y: [0, -5, 0] }}
+              transition={{ duration: 3, repeat: Infinity, delay: 0 }}
+            >
+              <i className="fas fa-envelope text-lg" />
+            </motion.a>
+            
+            <motion.a
+              href="https://linkedin.com/in/your-profile"
+              className="w-14 h-14 bg-gradient-to-br from-secondary/20 to-secondary/10 rounded-full flex items-center justify-center text-secondary hover:scale-110 transition-all duration-300 backdrop-blur-sm border border-secondary/20"
+              whileHover={{ y: -3 }}
+              animate={{ y: [0, -5, 0] }}
+              transition={{ duration: 3, repeat: Infinity, delay: 0.5 }}
+            >
+              <i className="fab fa-linkedin text-lg" />
+            </motion.a>
+            
+            <motion.a
+              href="https://github.com/your-username"
+              className="w-14 h-14 bg-gradient-to-br from-accent/20 to-accent/10 rounded-full flex items-center justify-center text-accent hover:scale-110 transition-all duration-300 backdrop-blur-sm border border-accent/20"
+              whileHover={{ y: -3 }}
+              animate={{ y: [0, -5, 0] }}
+              transition={{ duration: 3, repeat: Infinity, delay: 1 }}
+            >
+              <i className="fab fa-github text-lg" />
+            </motion.a>
+          </motion.div>
         </motion.div>
         
         <div className="grid lg:grid-cols-2 gap-12">
@@ -92,9 +169,14 @@ export function ContactSection() {
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
           >
-            <Card className="glass-effect">
-              <CardContent className="p-8">
-                <h3 className="text-2xl font-bold mb-6">Let's Connect</h3>
+            <motion.div 
+              className="glass-effect rounded-2xl p-8 border border-primary/10"
+              whileHover={{ scale: 1.02, y: -5 }}
+              transition={{ duration: 0.3 }}
+            >
+              <h3 className="text-2xl font-bold mb-6 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                Let's Connect
+              </h3>
                 <div className="space-y-6">
                   <div className="flex items-center space-x-4">
                     <div className="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center">
@@ -126,25 +208,30 @@ export function ContactSection() {
                     </div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+            </motion.div>
             
-            <Card className="glass-effect">
-              <CardContent className="p-8">
-                <h3 className="text-xl font-bold mb-4">Download Resume</h3>
-                <p className="text-gray-600 dark:text-gray-300 mb-6">
-                  Get a comprehensive overview of my experience, skills, and achievements.
-                </p>
-                <Button
-                  onClick={downloadResume}
-                  className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-primary to-secondary text-white rounded-lg hover:shadow-lg transition-all duration-300 transform hover:scale-105"
-                  data-testid="button-download-resume"
-                >
-                  <i className="fas fa-download mr-2" />
-                  Download PDF
-                </Button>
-              </CardContent>
-            </Card>
+            <motion.div 
+              className="glass-effect rounded-2xl p-8 border border-secondary/10"
+              whileHover={{ scale: 1.02, y: -5 }}
+              transition={{ duration: 0.3 }}
+            >
+              <h3 className="text-xl font-bold mb-4 bg-gradient-to-r from-secondary to-accent bg-clip-text text-transparent">
+                Download Resume
+              </h3>
+              <p className="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+                Get a comprehensive overview of my experience, skills, and achievements in data science and AI.
+              </p>
+              <motion.button
+                onClick={downloadResume}
+                className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-secondary to-accent text-white rounded-xl hover:shadow-lg transition-all duration-300 font-medium"
+                data-testid="button-download-resume"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <i className="fas fa-download mr-2" />
+                Download PDF
+              </motion.button>
+            </motion.div>
           </motion.div>
           
           <motion.div
@@ -153,9 +240,14 @@ export function ContactSection() {
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
           >
-            <Card className="glass-effect">
-              <CardContent className="p-8">
-                <h3 className="text-2xl font-bold mb-6">Send a Message</h3>
+            <motion.div 
+              className="glass-effect rounded-2xl p-8 border border-accent/10"
+              whileHover={{ scale: 1.01, y: -3 }}
+              transition={{ duration: 0.3 }}
+            >
+              <h3 className="text-2xl font-bold mb-6 bg-gradient-to-r from-accent to-primary bg-clip-text text-transparent">
+                Send a Message
+              </h3>
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                     <div className="grid md:grid-cols-2 gap-6">
@@ -258,11 +350,13 @@ export function ContactSection() {
                       )}
                     />
                     
-                    <Button 
+                    <motion.button
                       type="submit" 
-                      className="w-full py-4 bg-gradient-to-r from-primary to-secondary text-white font-medium rounded-lg hover:shadow-lg transition-all duration-300 transform hover:scale-105"
+                      className="w-full py-4 bg-gradient-to-r from-accent to-primary text-white font-medium rounded-xl hover:shadow-xl transition-all duration-300"
                       disabled={contactMutation.isPending}
                       data-testid="button-send-message"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
                     >
                       {contactMutation.isPending ? (
                         <>
@@ -270,13 +364,15 @@ export function ContactSection() {
                           Sending...
                         </>
                       ) : (
-                        'Send Message'
+                        <>
+                          <span>Send Message</span>
+                          <i className="fas fa-paper-plane ml-2" />
+                        </>
                       )}
-                    </Button>
+                    </motion.button>
                   </form>
                 </Form>
-              </CardContent>
-            </Card>
+            </motion.div>
           </motion.div>
         </div>
       </div>

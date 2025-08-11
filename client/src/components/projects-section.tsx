@@ -1,8 +1,6 @@
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { ProjectCard3D } from "./project-card-3d";
 
 interface GitHubStats {
   repos: number;
@@ -68,20 +66,18 @@ export function ProjectsSection() {
         {projectsLoading ? (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
             {[1, 2, 3].map((i) => (
-              <Card key={i} className="overflow-hidden">
-                <div className="w-full h-48 bg-gray-200 dark:bg-gray-700 animate-pulse" />
-                <CardContent className="p-6">
-                  <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded mb-4 animate-pulse" />
-                  <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded mb-2 animate-pulse" />
-                  <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded mb-4 animate-pulse" />
-                  <div className="flex gap-2 mb-4">
-                    {[1, 2, 3].map((j) => (
-                      <div key={j} className="h-6 w-16 bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse" />
-                    ))}
-                  </div>
-                  <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
-                </CardContent>
-              </Card>
+              <div key={i} className="glass-effect overflow-hidden rounded-2xl p-6">
+                <div className="w-full h-48 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded-xl animate-pulse mb-4" />
+                <div className="h-6 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded mb-4 animate-pulse" />
+                <div className="h-4 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded mb-2 animate-pulse" />
+                <div className="h-4 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded mb-4 animate-pulse" />
+                <div className="flex gap-2 mb-4">
+                  {[1, 2, 3].map((j) => (
+                    <div key={j} className="h-6 w-16 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded-full animate-pulse" />
+                  ))}
+                </div>
+                <div className="h-10 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-xl animate-pulse" />
+              </div>
             ))}
           </div>
         ) : (
@@ -92,70 +88,8 @@ export function ProjectsSection() {
             whileInView="visible"
             viewport={{ once: true }}
           >
-            {projects?.map((project) => (
-              <motion.div key={project.id} variants={itemVariants}>
-                <Card className="project-card glass-effect overflow-hidden shadow-lg hover:shadow-2xl group">
-                  <div className="relative overflow-hidden">
-                    <img 
-                      src={project.imageUrl || "https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400"} 
-                      alt={project.title} 
-                      className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-110"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </div>
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-xl font-bold">{project.title}</h3>
-                      <div className="flex space-x-2">
-                        {project.githubUrl && (
-                          <a 
-                            href={project.githubUrl} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="text-gray-400 hover:text-primary transition-colors"
-                            data-testid={`github-link-${project.id}`}
-                          >
-                            <i className="fab fa-github text-lg" />
-                          </a>
-                        )}
-                        {project.demoUrl && (
-                          <a 
-                            href={project.demoUrl} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="text-gray-400 hover:text-accent transition-colors"
-                            data-testid={`demo-link-${project.id}`}
-                          >
-                            <i className="fas fa-external-link-alt text-lg" />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                    <p className="text-gray-600 dark:text-gray-300 mb-4">
-                      {project.description}
-                    </p>
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {project.technologies.map((tech) => (
-                        <Badge 
-                          key={tech} 
-                          variant="secondary" 
-                          className="text-xs"
-                          data-testid={`tech-${tech.toLowerCase()}`}
-                        >
-                          {tech}
-                        </Badge>
-                      ))}
-                    </div>
-                    <Button 
-                      className="w-full bg-primary hover:bg-blue-600 text-white transition-all duration-300 transform hover:scale-105"
-                      onClick={() => project.demoUrl ? window.open(project.demoUrl, '_blank') : null}
-                      data-testid={`demo-button-${project.id}`}
-                    >
-                      View Live Demo
-                    </Button>
-                  </CardContent>
-                </Card>
-              </motion.div>
+            {projects?.map((project, index) => (
+              <ProjectCard3D key={project.id} project={project} index={index} />
             ))}
           </motion.div>
         )}
