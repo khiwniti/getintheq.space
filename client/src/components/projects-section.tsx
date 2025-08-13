@@ -17,15 +17,21 @@ interface Project {
   githubUrl?: string;
   demoUrl?: string;
   imageUrl?: string;
+  stars?: number;
+  forks?: number;
+  language?: string;
+  updated_at?: string;
 }
 
 export function ProjectsSection() {
   const { data: projects, isLoading: projectsLoading } = useQuery<Project[]>({
-    queryKey: ['/api/projects/featured']
+    queryKey: ['/api/github/repos'],
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   const { data: githubStats, isLoading: statsLoading } = useQuery<GitHubStats>({
-    queryKey: ['/api/github/stats']
+    queryKey: ['/api/github/stats'],
+    staleTime: 10 * 60 * 1000, // 10 minutes
   });
 
   const containerVariants = {

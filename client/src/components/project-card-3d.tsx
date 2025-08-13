@@ -2,6 +2,7 @@ import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Star, GitFork, ExternalLink, Github } from "lucide-react";
 
 interface Project {
   id: string;
@@ -11,6 +12,10 @@ interface Project {
   githubUrl?: string;
   demoUrl?: string;
   imageUrl?: string;
+  stars?: number;
+  forks?: number;
+  language?: string;
+  updated_at?: string;
 }
 
 interface ProjectCard3DProps {
@@ -75,8 +80,29 @@ export function ProjectCard3D({ project, index }: ProjectCard3DProps) {
             transition={{ duration: 0.3 }}
           />
           
+          {/* GitHub stats overlay */}
+          <motion.div
+            className="absolute bottom-4 left-4 flex items-center space-x-3"
+            initial={{ opacity: 0, y: 20 }}
+            whileHover={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            {project.stars !== undefined && (
+              <div className="flex items-center space-x-1 bg-black/50 backdrop-blur-sm rounded-full px-2 py-1">
+                <Star className="w-3 h-3 text-yellow-400 fill-current" />
+                <span className="text-xs text-white font-medium">{project.stars}</span>
+              </div>
+            )}
+            {project.forks !== undefined && (
+              <div className="flex items-center space-x-1 bg-black/50 backdrop-blur-sm rounded-full px-2 py-1">
+                <GitFork className="w-3 h-3 text-blue-400" />
+                <span className="text-xs text-white font-medium">{project.forks}</span>
+              </div>
+            )}
+          </motion.div>
+
           {/* Floating tech badges on hover */}
-          <motion.div 
+          <motion.div
             className="absolute top-4 left-4 flex flex-wrap gap-1"
             initial={{ opacity: 0, y: -20 }}
             whileHover={{ opacity: 1, y: 0 }}
@@ -89,8 +115,8 @@ export function ProjectCard3D({ project, index }: ProjectCard3DProps) {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: techIndex * 0.1 }}
               >
-                <Badge 
-                  variant="secondary" 
+                <Badge
+                  variant="secondary"
                   className="text-xs bg-white/90 text-gray-800 border-0"
                 >
                   {tech}
@@ -116,7 +142,7 @@ export function ProjectCard3D({ project, index }: ProjectCard3DProps) {
                 whileTap={{ scale: 0.95 }}
                 data-testid={`github-link-${project.id}`}
               >
-                <i className="fab fa-github text-sm" />
+                <Github className="w-4 h-4" />
               </motion.a>
             )}
             {project.demoUrl && (
@@ -129,7 +155,7 @@ export function ProjectCard3D({ project, index }: ProjectCard3DProps) {
                 whileTap={{ scale: 0.95 }}
                 data-testid={`demo-link-${project.id}`}
               >
-                <i className="fas fa-external-link-alt text-sm" />
+                <ExternalLink className="w-4 h-4" />
               </motion.a>
             )}
           </motion.div>
@@ -160,16 +186,31 @@ export function ProjectCard3D({ project, index }: ProjectCard3DProps) {
               ))}
             </div>
             
-            <Button 
-              className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-white font-medium rounded-xl transition-all duration-300 border-0 shadow-lg hover:shadow-xl"
-              onClick={() => project.demoUrl ? window.open(project.demoUrl, '_blank') : null}
-              data-testid={`demo-button-${project.id}`}
-            >
-              <span className="flex items-center justify-center space-x-2">
-                <span>View Live Demo</span>
-                <i className="fas fa-arrow-right text-sm" />
-              </span>
-            </Button>
+            <div className="flex space-x-2">
+              <Button
+                className="flex-1 bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-white font-medium rounded-xl transition-all duration-300 border-0 shadow-lg hover:shadow-xl"
+                onClick={() => project.githubUrl ? window.open(project.githubUrl, '_blank') : null}
+                data-testid={`github-button-${project.id}`}
+              >
+                <span className="flex items-center justify-center space-x-2">
+                  <Github className="w-4 h-4" />
+                  <span>Code</span>
+                </span>
+              </Button>
+              {project.demoUrl && (
+                <Button
+                  variant="outline"
+                  className="flex-1 border-primary/20 text-primary hover:bg-primary/10 font-medium rounded-xl transition-all duration-300"
+                  onClick={() => window.open(project.demoUrl, '_blank')}
+                  data-testid={`demo-button-${project.id}`}
+                >
+                  <span className="flex items-center justify-center space-x-2">
+                    <ExternalLink className="w-4 h-4" />
+                    <span>Demo</span>
+                  </span>
+                </Button>
+              )}
+            </div>
           </motion.div>
 
           {/* Shine effect */}
